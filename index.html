@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>valency fig 2.1</title>
+	<style type="text/css">
+		body {
+			padding-left: 0.25vw;
+			padding-right: 0.25vw;
+			background-color: #f0f0f0;
+			font-family: Arial, sans-serif;
+			overflow: hidden;
+		}
+		#xp-bar {
+			float: left;
+			height: 5vh;
+			width: 99.5vw;
+			font-size: 4.5vh;
+			background-color: #006699;
+			position: relative;
+			border-radius: 1vh;
+			padding-left: 0vw;
+			overflow: hidden;
+		}
+		#content {
+			float: left;
+			height: 85vh;
+			width: 99.5vw;
+			background-color: #EEEEEE;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-direction: column;
+		}
+		#progress-bar {
+			height: 100%;
+			width: 0%;
+			background-color: #00ccff;
+			transition: width 0.2s ease-in-out;
+			display: flex;
+			justify-content: left;
+			align-items: left;
+			white-space: nowrap;
+			color: white;
+			font-weight: bold;
+			position: relative;
+		}
+		.button {
+			padding: 10px 20px;
+			background-color: #007acc;
+			border: none;
+			color: white;
+			font-size: 1.2em;
+			border-radius: 5px;
+			cursor: pointer;
+			transition: background-color 0.3s ease;
+		}
+		.button:hover {
+			background-color: #005f99;
+		}
+		.particle {
+			position: absolute;
+			background-color: white;
+			border-radius: 50%;
+			opacity: 0.7;
+			pointer-events: none;
+			animation: particle-animation 1s ease-out forwards;
+		}
+		@keyframes particle-animation {
+			0% {
+				transform: translateY(0) scale(1);
+				opacity: 1;
+			}
+			100% {
+				transform: translateY(-50px) scale(0.5);
+				opacity: 0;
+			}
+		}
+		.input-field {
+			padding: 10px;
+			font-size: 1.2em;
+			border: 2px solid #007acc;
+			border-radius: 5px;
+			width: 50%;
+			box-sizing: border-box;
+		}
+
+		.input-field2 {
+			padding: 0.5px;
+			font-size: 1em;
+			border: 1px solid #007acc;
+			border-radius: 5px;
+			width: 50%;
+		}
+	
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; }
+        body { padding: 0; overflow-x: hidden; overflow-y: auto; }
+        #xp-bar { width: 100%; height: 7vh; min-height: 44px; font-size: clamp(20px, 5vw, 34px); }
+        #content {
+            width: 100%;
+            min-height: 93vh;
+            height: auto;
+            padding: 2vh 3vw 4vh;
+            gap: 1.5vh;
+            justify-content: flex-start;
+        }
+        #question-display {
+            width: 100% !important;
+            min-height: 12vh;
+            margin-top: 0 !important;
+            padding: 2vh 2vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: clamp(24px, 7vw, 42px);
+            overflow-wrap: anywhere;
+        }
+        #answer-div {
+            width: 100% !important;
+            margin-top: 0 !important;
+            padding: 2vh 3vw !important;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5vh;
+        }
+        .input-field {
+            width: 100%;
+            height: 7vh;
+            min-height: 48px;
+            font-size: clamp(20px, 5vw, 30px);
+        }
+        .button {
+            width: 100%;
+            min-height: 48px;
+            padding: 10px;
+            font-size: clamp(18px, 4.5vw, 24px);
+        }
+        #amount-correct-display, #strikes {
+            width: 100%;
+            text-align: center;
+            font-size: clamp(15px, 4vw, 20px);
+        }
+        #console-box {
+            width: 100% !important;
+            height: 24vh !important;
+            min-height: 150px;
+        }
+        #console { font-size: clamp(12px, 3vw, 16px); }
+        #content > div:last-child {
+            width: 100%;
+            text-align: center;
+        }
+        #content > div:last-child button {
+            margin: 4px 2px;
+            min-height: 42px;
+        }
+        .input-field2 {
+            width: 65%;
+            min-height: 42px;
+        }
+        @media (max-width: 480px) {
+            #content { padding-left: 2vw; padding-right: 2vw; }
+            #content > div:last-child { font-size: 13px; }
+            #content > div:last-child button { font-size: 12px; }
+        }
+
+	</style>
+	<script type="text/javascript">
+		var xp = 0;
+		var currentLevel = 1;
+		var xpNeededForNextLevel = 5;
+		var xpGainedPerClick = 2.5;
+		var userInput = 0; // Variable to store input number
+		var questionType = 1;
+		var operationIndex = 1;
+		var rangeAddition = 5;
+		var rangeSubtraction = 5;
+		var rangeMultiplication = 3;
+		var rangeDivision = -5;
+		var rangeAlgebra = -28;
+		var amountCorrect = 0;
+		var strikeAmount = 5;
+		var answer = 0;
+		var coefficient = 0;
+		var constant = 0;
+
+
+		var number1 = 0;
+		var number2 = 0;
+
+		function saveGame() {
+		    const gameState = {
+		        xp: xp,
+		        currentLevel: currentLevel,
+		        xpNeededForNextLevel: xpNeededForNextLevel,
+		        xpGainedPerClick: xpGainedPerClick,
+		        amountCorrect: amountCorrect,
+		        strikeAmount: strikeAmount,
+		        rangeAddition: rangeAddition,
+		        rangeSubtraction: rangeSubtraction,
+		        rangeMultiplication: rangeMultiplication,
+		        rangeDivision: rangeDivision,
+		        rangeAlgebra: rangeAlgebra
+		    };
+		    localStorage.setItem('gameState', JSON.stringify(gameState));
+		    alert("Game saved successfully!");
+		}
+
+		function loadGame() {
+		    const savedGame = localStorage.getItem('gameState');
+		    if (savedGame) {
+		        const gameState = JSON.parse(savedGame);
+		        xp = gameState.xp;
+		        currentLevel = gameState.currentLevel;
+		        xpNeededForNextLevel = gameState.xpNeededForNextLevel;
+		        xpGainedPerClick = gameState.xpGainedPerClick;
+		        amountCorrect = gameState.amountCorrect;
+		        strikeAmount = gameState.strikeAmount;
+		        rangeAddition = gameState.rangeAddition;
+		        rangeSubtraction = gameState.rangeSubtraction;
+		        rangeMultiplication = gameState.rangeMultiplication;
+		        rangeDivision = gameState.rangeDivision;
+		        rangeAlgebra = gameState.rangeAlgebra;
+		        
+		        // Update the UI
+		        setProgressBarWidth(xp / xpNeededForNextLevel);
+		        displayLevel();
+		        document.getElementById('amount-correct-display').innerHTML = "Questions answered correctly: " + amountCorrect;
+		        document.getElementById('strikes').innerHTML = "Strikes remaining: " + strikeAmount + "/5";
+		        newQuestion();
+		        alert("Game loaded successfully!");
+		    } else {
+		        alert("No saved game found.");
+		    }
+		}
+
+
+
+
+		function setProgressBarWidth(percentage) {
+			if (percentage < 0) percentage = 0;
+			if (percentage >= 0.99) {
+				xp -= xpNeededForNextLevel;
+				percentage -= 1;
+				currentLevel += 1;
+				xpGainedPerClick = 0.15+(0.9 ** (currentLevel-1));
+				rangeAddition *= 2;
+				rangeSubtraction *= 1.75;
+				rangeMultiplication += 2;
+				rangeDivision += 2;
+				rangeAlgebra += 4;
+				levelUpMessage();
+				displayLevel();
+			}
+			document.getElementById('progress-bar').style.width = (percentage * 100) + '%';
+		}
+
+		function checkAnswer() {
+		    const inputElement = document.getElementById('user-input');
+		    if (questionType == 1) {
+		        if (operationIndex == 1) {
+		            if (number1 + number2 == userInput) {
+		                addXP(xpGainedPerClick);
+		                console.log("Answer checked - correct");
+		                amountCorrect += 1;
+		                newQuestion();
+		            } else {
+		                strikeAmount -= 1;
+		                messUp();
+		            }
+		        } else if (operationIndex == 2) {
+		            if (number1 - number2 == userInput) {
+		                addXP(xpGainedPerClick);
+		                amountCorrect += 1;
+		                newQuestion();
+		            } else {
+		                strikeAmount -= 1;
+		                messUp();
+		            }
+		        } else if (operationIndex == 3) {
+		            if (number1 * number2 == userInput) {
+		                addXP(xpGainedPerClick);
+		                amountCorrect += 1;
+		                newQuestion();
+		            } else {
+		                strikeAmount -= 1;
+		                messUp();
+		            }
+		        } else if (operationIndex == 4) {
+		            if (number1 / number2 == userInput) {
+		                addXP(xpGainedPerClick);
+		                amountCorrect += 1;
+		                newQuestion();
+		            } else {
+		                strikeAmount -= 1;
+		                messUp();
+		            }
+		        }
+		    } else {
+		        if (userInput == answer) {
+		            addXP(xpGainedPerClick);
+		            amountCorrect += 1;
+		            newQuestion();
+		        } else {
+		            strikeAmount -= 1;
+		            messUp();
+		        }
+		    }
+		    document.getElementById('amount-correct-display').innerHTML = "Questions answered correctly: " + amountCorrect;
+		    document.getElementById('strikes').innerHTML = "Strikes remaining: " + strikeAmount + "/5";
+		    if (strikeAmount <= 0) {
+		        alert("You ran out of strikes. Your score: " + amountCorrect);
+		        localStorage.clear();  // Clear the memory to prevent users from save scumming
+		        location.reload();
+		    }
+		    inputElement.value = ''; // Clear the input field after each answer
+		}
+
+
+		function messUp(argument) {
+			timeNow = (performance.now() / 1000).toFixed(3);
+			document.getElementById('console').innerHTML = document.getElementById('console').innerHTML + "<div style='color: #FF4444'><b> (" + timeNow + "s) Uh oh. You messed up. You have " + strikeAmount + " strikes remaining.</b></div>";
+			const consoleElement = document.getElementById('console');
+			consoleElement.scrollTop = consoleElement.scrollHeight;
+		}
+
+		function noInput(argument) {
+			timeNow = (performance.now() / 1000).toFixed(3);
+			document.getElementById('console').innerHTML = document.getElementById('console').innerHTML + "<div style='color: #FFFF00'> (" + timeNow + "s) Error: No input detected.</div>";
+			const consoleElement = document.getElementById('console');
+			consoleElement.scrollTop = consoleElement.scrollHeight;
+		}
+
+		function levelUpMessage(argument) {
+			timeNow = (performance.now() / 1000).toFixed(3);
+			document.getElementById('console').innerHTML = document.getElementById('console').innerHTML + "<div style='color: #00FF00'> (" + timeNow + "s) Level up! Your new level is " + currentLevel + ".</div>";
+			const consoleElement = document.getElementById('console');
+			consoleElement.scrollTop = consoleElement.scrollHeight;
+		}
+
+		window.addEventListener('DOMContentLoaded', function() {
+			number1 = 1;
+			number2 = 1;
+			operationIndex = 1;
+			document.getElementById('question-display').innerHTML = "Find " + number1 + " + " + number2 + ".";
+			console.log('Window is loaded!');
+
+			// Add event listener for Enter key press
+			const inputElement = document.getElementById('user-input');
+			inputElement.addEventListener('keydown', function(event) {
+				if (event.key === 'Enter') {
+					saveVariable();
+				}
+			});
+		});
+
+		function setStrikes(argument) {
+			strikeAmount = argument;
+			document.getElementById('strikes').innerHTML = "Strikes remaining: " + strikeAmount + "/5";
+		}
+
+		function infiniteStrikes(argument) {
+			strikeAmount = 1000000000;
+			document.getElementById('strikes').innerHTML = "Strikes remaining: " + strikeAmount + "/5";
+		}
+		function displayLevel() {
+			document.getElementById('progress-bar').innerHTML = "<b>Level " + currentLevel + "</b>";
+		}
+
+		function newQuestion() {
+			questionType = Math.floor(1 + Math.random()*2);
+			if(questionType == 1 || currentLevel < 7.5) {
+				questionType = 1;
+				normalQuestion();
+			}else{
+				algebraQuestion();
+			}
+			
+		}
+
+		function eraseConsole(argument) {
+			timeNow = (performance.now() / 1000).toFixed(3);
+			document.getElementById('console').innerHTML = "<div style='color: #00FFFF'> (" + timeNow + "s) Console cleared!</div>";
+			const consoleElement = document.getElementById('console');
+			consoleElement.scrollTop = consoleElement.scrollHeight;
+		}
+		function algebraQuestion() {
+			var coefficientDisplacement = 0;
+			var constantDisplacement = 0;
+			var coefficientFirst = 0;
+			var constantFirst = 0;
+			var algebraIndex = Math.floor(1 + Math.random()*2);
+			if(algebraIndex == 1) {
+				answer = Math.floor(5 + Math.random() * rangeAlgebra);
+		    	coefficient = Math.floor(2 + Math.random() * rangeAlgebra * 0.25);
+		    	constant = coefficient * answer;
+		    	document.getElementById('question-display').innerHTML = coefficient + "x - " + constant + " = 0. Find x.";
+			}else{
+				if(currentLevel >= 20) {
+					answer = Math.floor(5 + Math.random() * rangeAlgebra);
+					coefficient = Math.floor(2 + Math.random() * rangeAlgebra);
+					constant = coefficient * answer;
+					coefficientDisplacement = Math.floor(1 + Math.random() * (coefficient-1));
+					constantDisplacement = Math.floor(1 + Math.random() * (constant - 2));
+					coefficientFirst = coefficient - coefficientDisplacement;
+					constantFirst = constant - constantDisplacement;
+					document.getElementById('question-display').innerHTML = coefficientFirst + "x - " + constantFirst + " = " +  constantDisplacement + " - " + coefficientDisplacement + "x. Find x.";
+				}else{
+					newQuestion();
+				}
+			}
+		}
+
+
+		function normalQuestion(argument) {
+			operationIndex = Math.floor(1 + Math.random()*4);
+			if(operationIndex == 1) {
+				generateAddition();
+			}else if(operationIndex == 2) {
+				generateSubtraction();
+			}else if(operationIndex == 3) {
+				generateMultiplication();
+			}else if(operationIndex == 4) {
+				generateDivision();
+			}else{
+				alert("There was an error. Please reload the page.")
+			}
+			if(number1 == 0 || number2 == 0 || number1 == 1 && operationIndex == 3 || number2 == 1 && operationIndex == 3 || number1 == 1 && operationIndex == 4 || number2 == 1 && operationIndex == 4 || number2 == number1 && operationIndex == 2 || number1 == 1 && number2 == 1 && operationIndex == 1 || operationIndex > 1.5 && currentLevel < 1.5 || operationIndex > 2.5 && currentLevel < 2.5 || operationIndex > 3.5 && currentLevel < 3.5 ) {
+				newQuestion();
+			}
+		}
+
+		function generateAddition(argument) {
+			number1 = Math.floor(Math.random()*rangeAddition);
+			number2 = Math.floor(Math.random()*rangeAddition);
+			document.getElementById('question-display').innerHTML = "Find " + number1 + " + " + number2 + ".";
+		}
+
+		function generateSubtraction(argument) {
+			number2 = Math.floor(Math.random()*rangeSubtraction);
+			number1 = number2 + Math.floor(Math.random()*rangeSubtraction * 0.5)
+			document.getElementById('question-display').innerHTML = "Find " + number1 + " - " + number2 + ".";
+		}
+
+		function generateMultiplication(argument) {
+			number1 = Math.floor(Math.random()*rangeMultiplication);
+			number2 = 5 + Math.floor(Math.random()*rangeMultiplication);
+			document.getElementById('question-display').innerHTML = "Find " + number1 + " x " + number2 + ".";
+		}
+
+		function generateDivision(argument) {
+			number2 = 3 + Math.floor(Math.random()*rangeDivision);
+			number1 = number2 * (1 + Math.floor(Math.random()*rangeDivision*3));
+			document.getElementById('question-display').innerHTML = "Find " + number1 + " / " + number2 + ".";
+		}
+
+		function addXP(amount) {
+			xp += amount;
+			const xpPercentage = xp / xpNeededForNextLevel;
+			setProgressBarWidth(xpPercentage);
+			createParticles();
+		}
+
+		function skipQuestion() {
+			newQuestion();
+			alert("Question skipped successfully.")
+		}
+
+		function createParticles() {
+			const progressBar = document.getElementById('progress-bar');
+			const particleCount = 20;
+			for (let i = 0; i < particleCount; i++) {
+				const particle = document.createElement('div');
+				particle.className = 'particle';
+				particle.style.width = '10px';
+				particle.style.height = '10px';
+				particle.style.left = Math.random() * 100 + '%';
+				particle.style.top = Math.random() * 100 + '%';
+				progressBar.appendChild(particle);
+				setTimeout(() => {
+					progressBar.removeChild(particle);
+				}, 1000);
+			}
+		}
+
+		function saveVariable() {
+			const inputElement = document.getElementById('user-input');
+			userInput = parseInt(inputElement.value);
+			if(!userInput) {
+				noInput();
+			} else {
+				console.log("User input saved:", userInput);
+				checkAnswer();
+			}	
+		}
+
+		function setParameters() {
+			if(range.value <= 0) {
+				alert("Invalid parameters. Please input a positive integer.")
+			}else{
+				rangeAddition = range.value;
+				rangeSubtraction = range.value;
+				rangeMultiplication = Math.sqrt(range.value);
+				rangeDivision = Math.sqrt(range.value);
+				xp=-10000000000000000
+			}
+		}
+
+		window.onload = function() {
+			displayLevel();
+
+		}
+	</script>
+</head>
+<body>
+	<div id="xp-bar">
+		<div id="progress-bar"><b> Level 1</b></div>
+	</div>
+	<div style="width: 100vw; height: 2vh; float: left;"></div>
+	<div id="content">
+		<div id="question-display" style="width: 100%; background-color: #F2F2F2; margin-top: 1vh;">
+		</div>
+		<div id="answer-div" style="width: 100%; background-color: #D2D2D2; padding: 20px; margin-top: 20px;">
+			<input type="number" class="input-field" id="user-input" placeholder="Enter a number">
+			<button class="button" onClick="saveVariable()">Submit</button>
+		</div>	
+		<div id="amount-correct-display">Questions answered correctly: none so far.</div>	
+		<div id="strikes">Strikes remaining: 5/5</div>
+		<div id="console-box" style="width: 97vw; height: 20vh; background-color: #000000; color: #FFFFFF; border-radius: 1vh;">
+			<div style="background-color: #555555; height: 20%; text-align: center;">
+				Console
+				<button style="background-color: #888888; border: 0px; border-radius: 1vh;" onClick="eraseConsole()">clear</button>
+			</div>
+			<div id="console" style="padding-left: 1vw; color: #FFFFFF; height: 80%; overflow-y: auto;">
+				<div style="color: #00FFFF">(0.000s) Window loaded successfully!</div>
+			</div>
+		</div>	
+		<div>
+	<br>Debug: <br>
+		<button onClick="saveGame()">Save Game</button>
+		<button onClick="loadGame()">Load Game</button>
+		<button onClick="addXP(xpNeededForNextLevel-xp)">+1 level</button>
+		<button onClick="skipQuestion()">skip question</button>
+		<button onClick="setStrikes(5)">restore strikes</button>
+		<button onClick="setStrikes(1)">1 strike challenge mode</button>
+		<button onClick="infiniteStrikes()">infinite strikes</button>
+		<div><br><br>set parameters: <br> <input type="number" class="input-field2" id="range" placeholder="upper bound"><button onClick="setParameters()">set</button></div>
+			more debug options coming soon
+		</div>
+	</div>
+</body>
+</html>
