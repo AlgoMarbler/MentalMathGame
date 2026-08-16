@@ -46,7 +46,32 @@
 			font-weight: bold;
 			position: relative;
 		}
-		.button {
+        body.dark-mode {
+            background-color: #121212;
+            color: #eeeeee;
+        }
+        body.dark-mode #content { background-color: #181818; }
+        body.dark-mode #question-display { background-color: #222222 !important; color: #eeeeee; }
+        body.dark-mode #answer-div { background-color: #2a2a2a !important; }
+        body.dark-mode .input-field, body.dark-mode .input-field2 {
+            background-color: #333333;
+            color: #ffffff;
+            border-color: #666666;
+        }
+        body.dark-mode .button { background-color: #444444; }
+        body.dark-mode .button:hover { background-color: #555555; }
+
+        body.unofficial-mode #xp-bar {
+            background-color: #23323d !important;
+            color: #dadee0;
+        }
+        body.unofficial-mode #progress-bar {
+            background-color: #dadee0 !important;
+            color: ##7b858c !important;
+        }
+        body.unofficial-mode .particle { background-color: #000000; }
+
+        .button {
 			padding: 10px 20px;
 			background-color: #007acc;
 			border: none;
@@ -180,10 +205,12 @@
 		var rangeSubtraction = 5;
 		var rangeMultiplication = 3;
 		var rangeDivision = -5;
-		var rangeAlgebra = -28;
+		var rangeAlgebra = -18;
 		var amountCorrect = 0;
 		var strikeAmount = 5;
 		var answer = 0;
+        var unofficialMode = false;
+        var darkMode = localStorage.getItem('darkMode') === 'true';
 		var coefficient = 0;
 		var constant = 0;
 
@@ -203,7 +230,9 @@
 		        rangeSubtraction: rangeSubtraction,
 		        rangeMultiplication: rangeMultiplication,
 		        rangeDivision: rangeDivision,
-		        rangeAlgebra: rangeAlgebra
+		        rangeAlgebra: rangeAlgebra,
+                unofficialMode: unofficialMode,
+                darkMode: darkMode
 		    };
 		    localStorage.setItem('gameState', JSON.stringify(gameState));
 		    alert("Game saved successfully!");
@@ -224,6 +253,9 @@
 		        rangeMultiplication = gameState.rangeMultiplication;
 		        rangeDivision = gameState.rangeDivision;
 		        rangeAlgebra = gameState.rangeAlgebra;
+                unofficialMode = gameState.unofficialMode || false;
+                darkMode = gameState.darkMode || false;
+                applyModes();
 		        
 		        // Update the UI
 		        setProgressBarWidth(xp / xpNeededForNextLevel);
@@ -239,6 +271,38 @@
 
 
 
+
+        function applyModes() {
+            document.body.classList.toggle('dark-mode', darkMode);
+            document.body.classList.toggle('unofficial-mode', unofficialMode);
+            document.getElementById('dark-mode-button').innerHTML = darkMode ? 'Light mode' : 'Dark mode';
+        }
+
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            localStorage.setItem('darkMode', darkMode);
+            applyModes();
+        }
+
+        function enableUnofficialMode() {
+            unofficialMode = true;
+            applyModes();
+        }
+
+        function continueUnofficially() {
+            unofficialMode = true;
+            strikeAmount = 1;
+            applyModes();
+            document.getElementById('strikes').innerHTML = "Strikes remaining: " + strikeAmount + "/5";
+            newQuestion();
+            document.getElementById('death-screen').style.display = 'none';
+            document.getElementById('content').style.display = 'flex';
+            document.getElementById('console').innerHTML += "<div style='color: #FFFFFF'><b>Unofficial mode enabled.</b></div>";
+        }
+
+        function die() {
+            document.getElementById('death-screen').style.display = 'flex';
+        }
 
 		function setProgressBarWidth(percentage) {
 			if (percentage < 0) percentage = 0;
@@ -312,9 +376,7 @@
 		    document.getElementById('amount-correct-display').innerHTML = "Questions answered correctly: " + amountCorrect;
 		    document.getElementById('strikes').innerHTML = "Strikes remaining: " + strikeAmount + "/5";
 		    if (strikeAmount <= 0) {
-		        alert("You ran out of strikes. Your score: " + amountCorrect);
-		        localStorage.clear();  // Clear the memory to prevent users from save scumming
-		        location.reload();
+		        die();
 		    }
 		    inputElement.value = ''; // Clear the input field after each answer
 		}
@@ -509,18 +571,27 @@
 			}
 		}
 
-		window.onload = function() {
-			displayLevel();
-
-		}
+        window.onload = function() {
+            displayLevel();
+            applyModes();
+        }
 	</script>
 </head>
 <body>
+    <div id="death-screen" style="display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.88); color:white; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:5vw;">
+        <h1>You ran out of strikes!</h1>
+        <div>
+            <button class="button" onClick="location.reload()">Restart</button>
+            <div style="height: 5%;"></div>
+            <button class="button" onClick="continueUnofficially()">Continue unofficially</button>
+        </div>
+    </div>
 	<div id="xp-bar">
 		<div id="progress-bar"><b> Level 1</b></div>
 	</div>
 	<div style="width: 100vw; height: 2vh; float: left;"></div>
 	<div id="content">
+        <button class="button" id="dark-mode-button" onClick="toggleDarkMode()">Dark mode</button>
 		<div id="question-display" style="width: 100%; background-color: #F2F2F2; margin-top: 1vh;">
 		</div>
 		<div id="answer-div" style="width: 100%; background-color: #D2D2D2; padding: 20px; margin-top: 20px;">
@@ -540,14 +611,14 @@
 		</div>	
 		<div>
 	<br>Debug: <br>
-		<button onClick="saveGame()">Save Game</button>
-		<button onClick="loadGame()">Load Game</button>
-		<button onClick="addXP(xpNeededForNextLevel-xp)">+1 level</button>
-		<button onClick="skipQuestion()">skip question</button>
-		<button onClick="setStrikes(5)">restore strikes</button>
-		<button onClick="setStrikes(1)">1 strike challenge mode</button>
-		<button onClick="infiniteStrikes()">infinite strikes</button>
-		<div><br><br>set parameters: <br> <input type="number" class="input-field2" id="range" placeholder="upper bound"><button onClick="setParameters()">set</button></div>
+		<button onClick="enableUnofficialMode(); saveGame()">Save Game</button>
+		<button onClick="enableUnofficialMode(); loadGame()">Load Game</button>
+		<button onClick="enableUnofficialMode(); addXP(xpNeededForNextLevel-xp)">+1 level</button>
+		<button onClick="enableUnofficialMode(); skipQuestion()">skip question</button>
+		<button onClick="enableUnofficialMode(); setStrikes(5)">restore strikes</button>
+		<button onClick="enableUnofficialMode(); setStrikes(1)">1 strike challenge mode</button>
+		<button onClick="enableUnofficialMode(); infiniteStrikes()">infinite strikes</button>
+		<div><br><br>set parameters: <br> <input type="number" class="input-field2" id="range" placeholder="upper bound"><button onClick="enableUnofficialMode(); setParameters()">set</button></div>
 			more debug options coming soon
 		</div>
 	</div>
